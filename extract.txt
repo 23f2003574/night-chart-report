@@ -1,0 +1,12 @@
+The chart page is HTML with a canvas. Canvas bars/points only give a coarse "bucket" (about 5k per bucket).
+Exact whole-dollar values are in each point's embedded PNG (data URI in the "points" JSON), shown as digits.
+Steps:
+1. Save the page as chart.html (in an empty directory).
+2. Run: python3 -I decode.py chart.html outdir  where decode.py is:
+   import re,base64,sys
+   s=open(sys.argv[1]).read()
+   for l,b in re.findall(r'"label":"(D\d+)","bucket":\d+,"image":"data:image/png;base64,([^"]+)"',s):
+       open(f"{sys.argv[2]}/{l}.png","wb").write(base64.b64decode(b))
+3. View each PNG (96x33, 5 digits) and read the digits.
+4. Sanity check: value is approx bucket*5000 (within ~2.5k).
+5. Write report.json with the assignment ID shown on the page.
